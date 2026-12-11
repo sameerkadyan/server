@@ -4,18 +4,22 @@ const router = express.Router();
 
 const {
     register,
+    verifyOTP,
+    resendOTP,
     login
 } = require("../controllers/authController");
 
 const authMiddleware = require("../middleware/authMiddleware");
 
-// Register
+// Registration and email verification
 router.post("/register", register);
+router.post("/verify-otp", verifyOTP);
+router.post("/resend-otp", resendOTP);
 
 // Login
 router.post("/login", login);
 
-// Protected route
+// Protected profile route
 router.get("/profile", authMiddleware, (req, res) => {
     res.status(200).json({
         success: true,
