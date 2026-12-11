@@ -1,25 +1,30 @@
+
 const dns = require("node:dns");
 
 dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
 require("dotenv").config();
 
-const express = require("express")
-const cors = require("cors")
-const connectDB = require("./config/db.js")
-const userRoutes = require("./routes/userRoutes.js");
+const express = require("express");
+const cors = require("cors");
 
+const connectDB = require("./config/db.js");
+const userRoutes = require("./routes/userRoutes.js");
+const authRoutes = require("./routes/authRoutes.js");
 
 const app = express();
 
-app.use(cors({
+// CORS Configuration
+const corsOptions = {
     origin: "https://client-vzb8-kohl.vercel.app",
-    methods: ["GET", "POST", "PUT", "DELETE"],
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     credentials: true
-}));
-app.use(express.json())
-app.use(express.urlencoded({extended : true}))
+};
 
+app.use(cors(corsOptions));
+
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
 // Default Route
 app.get("/", (req, res) => {
@@ -29,13 +34,9 @@ app.get("/", (req, res) => {
     });
 });
 
-// Auth Routes
-app.use("/api/auth", require("./routes/authRoutes"));
-
-// users Routes
+// API Routes
+app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
-
-
 
 // 404 Handler
 app.use((req, res) => {
@@ -45,12 +46,7 @@ app.use((req, res) => {
     });
 });
 
-
-
-const PORT = process.env.PORT || 5000
-
-connectDB();
-
+const PORT = process.env.PORT || 5000;
 
 const startServer = async () => {
     try {
